@@ -1,0 +1,23 @@
+SAFFRON TABLE
+Kitchen & Bar
+14 Residency Road, Bengaluru
+(fictional sample receipt)
+Bill No: 4821               Table: 7
+Date: 06/12/2026          Time: 20:41
+Item            Qty   Rate     Amount
+Paneer Tikka        1 320.00     320.00
+Butter Naan        4 60.00     240.00
+Dal Makhani        1 280.00     280.00
+Veg Biryani        2 310.00     620.00
+Masala Chaas       3 80.00     240.00
+Gulab Jamun         2 90.00      180.00
+Sub Total                     1,880.00
+Discount 10%                  -188.00
+Service Charge 5%                 84.60
+CGST-2.5%                          44.42
+SGST 2.5%                        44.42
+Round Off                       -0.44
+TOTAL                    Rs. 1,865.00
+Paid by: UPI
+Thank you! Visit again.
+

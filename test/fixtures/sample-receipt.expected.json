@@ -1,0 +1,20 @@
+{
+  "merchant": "SAFFRON TABLE",
+  "items": [
+    { "name": "Paneer Tikka", "qty": 1, "unitPrice": 32000, "total": 32000 },
+    { "name": "Butter Naan", "qty": 4, "unitPrice": 6000, "total": 24000 },
+    { "name": "Dal Makhani", "qty": 1, "unitPrice": 28000, "total": 28000 },
+    { "name": "Veg Biryani", "qty": 2, "unitPrice": 31000, "total": 62000 },
+    { "name": "Masala Chaas", "qty": 3, "unitPrice": 8000, "total": 24000 },
+    { "name": "Gulab Jamun", "qty": 2, "unitPrice": 9000, "total": 18000 }
+  ],
+  "subtotal": 188000,
+  "charges": [
+    { "label": "Discount 10%", "kind": "discount", "amount": -18800 },
+    { "label": "Service Charge 5%", "kind": "service", "amount": 8460 },
+    { "label": "CGST 2.5%", "kind": "tax", "amount": 4442 },
+    { "label": "SGST 2.5%", "kind": "tax", "amount": 4442 },
+    { "label": "Round Off", "kind": "rounding", "amount": -44 }
+  ],
+  "total": 186500
+}

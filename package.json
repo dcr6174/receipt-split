@@ -1,0 +1,37 @@
+{
+  "name": "receipt-split",
+  "version": "0.1.0",
+  "description": "Photograph a receipt, assign items to friends, settle up. OCR runs on your phone; nothing is uploaded.",
+  "scripts": {
+    "ocr-assets": "node scripts/copy-ocr-assets.mjs",
+    "predev": "npm run ocr-assets",
+    "dev": "vite",
+    "prebuild": "npm run ocr-assets",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check": "npm run build && npm test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dcr6174/receipt-split.git"
+  },
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/dcr6174/receipt-split/issues"
+  },
+  "homepage": "https://github.com/dcr6174/receipt-split#readme",
+  "devDependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21",
+    "vitest": "^2.1.9"
+  },
+  "dependencies": {
+    "preact": "^11.3.0",
+    "tesseract.js": "^5.1.1"
+  },
+  "private": true,
+  "type": "module"
+}
