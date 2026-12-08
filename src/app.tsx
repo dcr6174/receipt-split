@@ -78,10 +78,42 @@ function Chip(props: { person: Person; on?: boolean; onClick?: () => void; child
   );
 }
 
-function Empty(props: { icon: string; title: string; children?: ComponentChildren }) {
+const ICONS = {
+  receipt: 'M5 3h14v18l-2.3-1.5L14.3 21 12 19.5 9.7 21l-2.4-1.5L5 21zM9 8h6M9 12h6M9 16h3',
+  users: 'M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.15a3.5 3.5 0 0 1 0 6.7',
+  wallet: 'M4 7.5A2.5 2.5 0 0 1 6.5 5H18v4M4 7.5v10A2.5 2.5 0 0 0 6.5 20H20V9H6.5A2.5 2.5 0 0 1 4 7.5M16 14.5h.01',
+  folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  x: 'M6 6l12 12M18 6 6 18',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  camera: 'M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6',
+  upload: 'M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3',
+  rotl: 'M3 4v5h5M3.5 9A8.5 8.5 0 1 1 5 15.5',
+  rotr: 'M21 4v5h-5M20.5 9A8.5 8.5 0 1 0 19 15.5',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+  plus: 'M12 5v14M5 12h14',
+  shield: 'M12 3 5 6v5.5c0 4.3 3 7.8 7 9.5 4-1.7 7-5.2 7-9.5V6z',
+} as const;
+
+function Icon(props: { name: keyof typeof ICONS; size?: number }) {
+  const n = props.size ?? 20;
+  return (
+    <svg class="ico" viewBox="0 0 24 24" width={n} height={n} aria-hidden="true">
+      <path d={ICONS[props.name]} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  );
+}
+
+/** The one primary action of a step. Sticky at the bottom of the viewport. */
+function ActionBar(props: { children: ComponentChildren }) {
+  return <div class="actionbar">{props.children}</div>;
+}
+
+function Empty(props: { icon: keyof typeof ICONS; title: string; children?: ComponentChildren }) {
   return (
     <div class="empty">
-      <div class="empty-icon" aria-hidden="true">{props.icon}</div>
+      <div class="empty-icon">
+        <Icon name={props.icon} size={24} />
+      </div>
       <h3>{props.title}</h3>
       {props.children}
     </div>
@@ -95,7 +127,7 @@ interface ImageState {
   name: string;
 }
 
-function ReceiptStep(props: { draft: Draft; onParsed: (text: string) => void; onManual: () => void }) {
+function ReceiptStep(props: { draft: Draft; onParsed: (text: string) => void; onManual: () => void; next: () => void }) {
   const [image, setImage] = useState<ImageState | null>(null);
   const [mode, setMode] = useState<'start' | 'image' | 'text'>(props.draft.receiptText ? 'text' : 'start');
   const [text, setText] = useState(props.draft.receiptText);
@@ -155,42 +187,53 @@ function ReceiptStep(props: { draft: Draft; onParsed: (text: string) => void; on
 
   return (
     <section class="step" aria-labelledby="receipt-h">
-      <h2 id="receipt-h" class="step-title">Add a receipt</h2>
+      <h2 id="receipt-h" class={mode === 'start' ? 'sr' : 'step-title'}>
+        Add a receipt
+      </h2>
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={onFile} />
       <input ref={galleryRef} type="file" accept="image/*" hidden onChange={onFile} data-testid="file-input" />
 
       {mode === 'start' && (
-        <>
-          <div class="hero-card">
-            <div class="hero-illustration" aria-hidden="true">
-              <div class="paper">
-                <i />
-                <i />
-                <i class="short" />
-                <i />
-                <i class="short" />
-              </div>
+        <div class="hero-card">
+          <div class="hero-illustration" aria-hidden="true">
+            <div class="paper">
+              <i />
+              <i />
+              <i class="short" />
+              <i />
+              <i class="short" />
             </div>
-            <p class="hero-copy">Snap the bill, tap who had what, and send everyone their share. The photo is read on this phone and never uploaded.</p>
-            <button class="btn primary big" onClick={() => cameraRef.current?.click()}>
-              Take a photo
+          </div>
+          <div class="hero-text">
+            <p class="hero-title">Scan or upload a receipt</p>
+            <p class="hero-copy">Tap who had what and send everyone their share. The photo is read on this device and never uploaded.</p>
+          </div>
+          <button class="btn primary big" onClick={() => galleryRef.current?.click()}>
+            <Icon name="upload" />
+            Scan or upload a receipt
+          </button>
+          <div class="hero-alt">
+            <button class="btn" onClick={() => setMode('text')}>
+              Type it instead
             </button>
-            <button class="btn big" onClick={() => galleryRef.current?.click()}>
-              Choose an image
+            <button class="btn" onClick={() => loadImage('./sample-receipt.jpg', 'sample-receipt.jpg')} data-testid="try-sample">
+              Try the sample
             </button>
           </div>
-          <div class="alt-actions">
-            <button class="btn ghost" onClick={() => loadImage('./sample-receipt.jpg', 'sample-receipt.jpg')} data-testid="try-sample">
-              Try the sample receipt
+          <div class="hero-links">
+            <button class="link" onClick={() => cameraRef.current?.click()}>
+              <Icon name="camera" size={18} />
+              Open camera
             </button>
-            <button class="btn ghost" onClick={() => setMode('text')}>
-              Type or paste receipt text
-            </button>
-            <button class="btn ghost" onClick={props.onManual}>
+            <button class="link" onClick={props.onManual}>
               Enter items by hand
             </button>
           </div>
-        </>
+          <p class="privacy-note">
+            <Icon name="shield" size={16} />
+            No account, no upload. Nothing leaves your device.
+          </p>
+        </div>
       )}
 
       {mode === 'image' && image && (
@@ -198,10 +241,10 @@ function ReceiptStep(props: { draft: Draft; onParsed: (text: string) => void; on
           <div class="preview" ref={previewRef} aria-label="Receipt preview" />
           <div class="toolbar">
             <button class="btn icon" aria-label="Rotate left" onClick={() => setOpts({ ...opts, rotation: (((opts.rotation + 270) % 360) as RenderOptions['rotation']) })}>
-              ⟲
+              <Icon name="rotl" />
             </button>
             <button class="btn icon" aria-label="Rotate right" onClick={() => setOpts({ ...opts, rotation: (((opts.rotation + 90) % 360) as RenderOptions['rotation']) })}>
-              ⟳
+              <Icon name="rotr" />
             </button>
             <button class={`btn toggle ${opts.enhance ? 'on' : ''}`} aria-pressed={opts.enhance} onClick={() => setOpts({ ...opts, enhance: !opts.enhance })}>
               Enhance
@@ -288,6 +331,14 @@ function ReceiptStep(props: { draft: Draft; onParsed: (text: string) => void; on
           {error}
         </p>
       )}
+      {mode === 'start' && props.draft.items.length > 0 && (
+        <ActionBar>
+          <button class="btn primary big" onClick={props.next}>
+            Next: Items
+            <Icon name="arrow" />
+          </button>
+        </ActionBar>
+      )}
     </section>
   );
 }
@@ -367,7 +418,7 @@ function ItemsStep(props: { draft: Draft; update: (fn: (d: Draft) => Draft) => v
       )}
 
       {draft.items.length === 0 ? (
-        <Empty icon="🧾" title="No items yet">
+        <Empty icon="receipt" title="No items yet">
           <p>Add what was on the bill. Name and price are enough.</p>
         </Empty>
       ) : (
@@ -388,7 +439,7 @@ function ItemsStep(props: { draft: Draft; update: (fn: (d: Draft) => Draft) => v
                 </label>
                 <MoneyInput label={`${it.name} line total`} value={it.total} onChange={(v) => setItem(it.id, { total: v })} />
                 <button class="btn icon danger" aria-label={`Remove ${it.name}`} onClick={() => update((d) => ({ ...d, items: d.items.filter((x) => x.id !== it.id) }))}>
-                  ×
+                  <Icon name="x" />
                 </button>
               </div>
               {it.qty > 1 && <span class="each">{fmt(it.unitPrice)} each</span>}
@@ -397,7 +448,8 @@ function ItemsStep(props: { draft: Draft; update: (fn: (d: Draft) => Draft) => v
         </ul>
       )}
       <button class="btn dashed" data-testid="add-item" onClick={() => update((d) => ({ ...d, items: [...d.items, { id: uid(), name: '', qty: 1, unitPrice: 0, total: 0 }] }))}>
-        + Add item
+        <Icon name="plus" size={18} />
+        Add item
       </button>
 
       <h3 class="sub-title">Tax, service, tip and discounts</h3>
@@ -416,7 +468,7 @@ function ItemsStep(props: { draft: Draft; update: (fn: (d: Draft) => Draft) => v
                 </select>
                 <MoneyInput label={`${c.label} amount`} value={c.amount} allowNegative={c.kind === 'rounding' || c.kind === 'other'} class={c.amount < 0 ? 'neg' : ''} onChange={(v) => setCharge(c.id, { amount: v })} />
                 <button class="btn icon danger" aria-label={`Remove ${c.label}`} onClick={() => update((d) => ({ ...d, charges: d.charges.filter((x) => x.id !== c.id) }))}>
-                  ×
+                  <Icon name="x" />
                 </button>
               </div>
             </li>
@@ -449,9 +501,12 @@ function ItemsStep(props: { draft: Draft; update: (fn: (d: Draft) => Draft) => v
           <MoneyInput label="Printed total" value={draft.printedTotal ?? 0} onChange={(v) => update((d) => ({ ...d, printedTotal: v || undefined }))} />
         </label>
       </div>
-      <button class="btn primary big" disabled={!draft.items.length} onClick={props.next}>
-        Next: who's splitting?
-      </button>
+      <ActionBar>
+        <button class="btn primary big" disabled={!draft.items.length} onClick={props.next}>
+          Next: People
+          <Icon name="arrow" />
+        </button>
+      </ActionBar>
     </section>
   );
 }
@@ -495,7 +550,7 @@ function PeopleStep(props: { draft: Draft; update: (fn: (d: Draft) => Draft) => 
       <h2 id="people-h" class="step-title">Who had what?</h2>
       <form class="card add-person" onSubmit={addPerson}>
         <input class="input" placeholder="Add a name" aria-label="Person name" value={name} maxLength={24} onInput={(e) => setName((e.currentTarget as HTMLInputElement).value)} data-testid="person-name" />
-        <button class="btn primary" type="submit" disabled={!name.trim()} data-testid="add-person">
+        <button class="btn accent" type="submit" disabled={!name.trim()} data-testid="add-person">
           Add
         </button>
       </form>
@@ -504,13 +559,13 @@ function PeopleStep(props: { draft: Draft; update: (fn: (d: Draft) => Draft) => 
           {draft.people.map((p) => (
             <Chip person={p} key={p.id}>
               <button type="button" class="chip-x" aria-label={`Remove ${p.name}`} onClick={() => removePerson(p.id)}>
-                ×
+                <Icon name="x" size={16} />
               </button>
             </Chip>
           ))}
         </div>
       ) : (
-        <Empty icon="👥" title="Add the people at the table">
+        <Empty icon="users" title="Add the people at the table">
           <p>Then tap their names on each item. Shared dishes are split equally between everyone tapped.</p>
         </Empty>
       )}
@@ -584,11 +639,14 @@ function PeopleStep(props: { draft: Draft; update: (fn: (d: Draft) => Draft) => 
             })}
           </ul>
           {assignedCount < draft.items.length && <p class="hint center">Unassigned items will be shared equally by everyone.</p>}
-          <button class="btn primary big" onClick={props.next} data-testid="to-settle">
-            Next: settle up
-          </button>
         </>
       )}
+      <ActionBar>
+        <button class="btn primary big" disabled={!draft.people.length} onClick={props.next} data-testid="to-settle">
+          Next: Settle
+          <Icon name="arrow" />
+        </button>
+      </ActionBar>
     </section>
   );
 }
@@ -627,7 +685,7 @@ function SettleStep(props: { draft: Draft; update: (fn: (d: Draft) => Draft) => 
     return (
       <section class="step">
         <h2 class="step-title">Settle up</h2>
-        <Empty icon="🤝" title="Add people first">
+        <Empty icon="wallet" title="Add people first">
           <p>Go to People, add everyone at the table and tap who had what.</p>
         </Empty>
       </section>
@@ -642,7 +700,7 @@ function SettleStep(props: { draft: Draft; update: (fn: (d: Draft) => Draft) => 
         <div class="segmented" role="radiogroup" aria-label="How to split tax and extras">
           {(
             [
-              ['proportional', 'By what each ordered'],
+              ['proportional', 'By what they had'],
               ['equal', 'Equally'],
             ] as const
           ).map(([m, l]) => (
@@ -723,8 +781,8 @@ function SettleStep(props: { draft: Draft; update: (fn: (d: Draft) => Draft) => 
             <li key={i} class="transfer">
               <div class="transfer-main">
                 <Chip small person={person(t.from)} />
-                <span class="arrow" aria-label="pays">
-                  →
+                <span class="arrow" role="img" aria-label="pays">
+                  <Icon name="arrow" size={18} />
                 </span>
                 <Chip small person={person(t.to)} />
                 <strong class="transfer-amt">{fmt(t.amount)}</strong>
@@ -742,19 +800,23 @@ function SettleStep(props: { draft: Draft; update: (fn: (d: Draft) => Draft) => 
         <div class="seg-label">Share summary</div>
         <pre class="share-text" data-testid="share-text">{text}</pre>
         <div class="row-actions">
-          <button class="btn primary grow" onClick={() => copy(text, 'text')} data-testid="copy-text">
-            {copied === 'text' ? 'Copied!' : 'Copy text'}
-          </button>
           {typeof navigator !== 'undefined' && 'share' in navigator && (
             <button class="btn" onClick={() => navigator.share({ text }).catch(() => undefined)}>
               Share…
             </button>
           )}
+          <button class="btn grow" onClick={props.onSave} aria-live="polite">
+            {props.saved && <Icon name="check" size={18} />}
+            {props.saved ? 'Saved on this device' : 'Save on this device'}
+          </button>
         </div>
       </div>
-      <button class="btn big" onClick={props.onSave}>
-        {props.saved ? 'Saved on this device ✓' : 'Save this split on this device'}
-      </button>
+      <ActionBar>
+        <button class="btn primary big" onClick={() => copy(text, 'text')} data-testid="copy-text" aria-live="polite">
+          {copied === 'text' && <Icon name="check" />}
+          {copied === 'text' ? 'Copied' : 'Copy summary'}
+        </button>
+      </ActionBar>
     </section>
   );
 }
@@ -773,11 +835,11 @@ function HistorySheet(props: { onClose: () => void; onOpen: (d: Draft) => void }
         <div class="sheet-head">
           <h2 id="hist-h">Saved splits</h2>
           <button class="btn icon" aria-label="Close" onClick={props.onClose}>
-            ×
+            <Icon name="x" />
           </button>
         </div>
         {list.length === 0 ? (
-          <Empty icon="🗂" title="Nothing saved yet">
+          <Empty icon="folder" title="Nothing saved yet">
             <p>Splits you save stay in this browser only.</p>
           </Empty>
         ) : (
@@ -793,7 +855,7 @@ function HistorySheet(props: { onClose: () => void; onOpen: (d: Draft) => void }
                     </span>
                   </button>
                   <button class="btn icon danger" aria-label={`Delete ${h.title}`} onClick={() => setList(storage.deleteFromHistory(h.id))}>
-                    ×
+                    <Icon name="x" />
                   </button>
                 </li>
               );
@@ -877,12 +939,25 @@ export function App() {
       </header>
 
       <nav class="steps" aria-label="Steps">
-        {STEPS.map((s, i) => (
-          <button key={s.id} class={`step-tab ${step === s.id ? 'active' : ''} ${stepDone[s.id] ? 'done' : ''}`} aria-current={step === s.id ? 'step' : undefined} onClick={() => setStep(s.id)} data-testid={`tab-${s.id}`}>
-            <span class="step-num">{i + 1}</span>
-            <span>{s.label}</span>
-          </button>
-        ))}
+        <ol>
+          {STEPS.map((s, i) => {
+            const active = step === s.id;
+            const done = stepDone[s.id] && !active;
+            return (
+              <li key={s.id} class={`step-item ${active ? 'active' : ''} ${done ? 'done' : ''}`}>
+                <button class="step-tab" aria-current={active ? 'step' : undefined} onClick={() => setStep(s.id)} data-testid={`tab-${s.id}`}>
+                  <span class="step-num" aria-hidden="true">
+                    {done ? <Icon name="check" size={14} /> : i + 1}
+                  </span>
+                  <span class="step-label">
+                    {s.label}
+                    {done && <span class="sr"> (done)</span>}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
       </nav>
 
       <div class="layout">
@@ -897,6 +972,7 @@ export function App() {
               key={draft.id}
               draft={draft}
               onParsed={onParsed}
+              next={() => setStep('items')}
               onManual={() => {
                 if (!draft.items.length) update((d) => ({ ...d, items: [{ id: uid(), name: '', qty: 1, unitPrice: 0, total: 0 }] }));
                 setStep('items');
