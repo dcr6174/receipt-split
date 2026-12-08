@@ -5,10 +5,14 @@
 Receipt Split reads a restaurant receipt with OCR **on your phone**, lets you assign each item to one or more people, spreads tax, service charge, tip and discounts fairly, and tells everyone who pays whom. The photo, the text and the names never leave your device.
 
 <p align="center">
-  <img src="docs/screenshot-mobile.png" alt="Settle-up screen on a phone" width="300">
+  <img src="docs/screenshot-mobile-start.png" alt="Start screen on a phone" width="260">
+  <img src="docs/screenshot-mobile.png" alt="Settle-up screen on a phone" width="260">
+  <img src="docs/screenshot-mobile-dark.png" alt="Assigning items on a phone, dark mode" width="260">
 </p>
 
 ![Assigning items on desktop](docs/screenshot-desktop.png)
+
+![Settle-up on desktop, dark mode](docs/screenshot-desktop-dark.png)
 
 ## How it works
 
