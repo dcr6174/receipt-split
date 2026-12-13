@@ -1,6 +1,8 @@
 # Receipt Split
 
-**Snap the bill, tap who had what, send everyone their share.**
+Split a restaurant bill from a photo or typed text. Try it without a camera using **Type it instead → Paste sample text → Find items**. Check for six dishes and a **₹1,865.00** total. Add two people and leave all dishes unassigned. Each person should owe **₹932.50**.
+
+For a fraction of a unit, both `,50` and `.50` mean fifty minor units. Check every scanned price before sharing.
 
 Receipt Split reads a restaurant receipt with OCR **on your phone**, lets you assign each item to one or more people, spreads tax, service charge, tip and discounts fairly, and tells everyone who pays whom. The photo, the text and the names never leave your device.
 
@@ -19,7 +21,7 @@ Receipt Split reads a restaurant receipt with OCR **on your phone**, lets you as
 1. **Receipt**: take a photo, pick an image, *try the sample*, paste the receipt text, or type items by hand. OCR is a helper, never required.
 2. **Items**: check what was found. Every line is editable. If the items don't add up to the printed subtotal or total, it says so and shows the difference.
 3. **People**: add names, then tap people on each item. Shared dishes split equally between everyone tapped, or switch to custom shares (2 slices vs 1).
-4. **Settle**: per-person totals, who paid (one person or several), the fewest transfers to settle, and a summary you can copy into WhatsApp.
+4. **Settle**: per-person totals, who paid (one person or several), a suggested list of transfers, and a summary you can copy into WhatsApp.
 
 ## What's inside
 
@@ -45,10 +47,12 @@ All money is held as integers in minor units (paise / cents), so nothing drifts.
 
 ## Develop
 
+Use Node.js 22, as in CI, and npm. Open the local URL printed by Vite.
+
 ```bash
-npm install
+npm ci
 npm run dev      # copies OCR assets into public/ocr, starts a local server
-npm test         # 42 unit tests: parser (clean, real OCR output, noisy text), rounding, allocation, settle-up
+npm test         # unit tests covering parser (clean, real OCR output, noisy text), rounding, allocation, settle-up
 npm run build    # static site in dist/
 ```
 

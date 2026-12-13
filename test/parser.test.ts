@@ -223,3 +223,10 @@ Total 1,176.00`);
     expect(r.mismatches).toEqual([]);
   });
 });
+
+it('reads subunit comma amounts and rounds fractional cents in decimal', () => {
+  expect(parseAmount(',50')).toBe(50);
+  expect(parseAmount('-,50')).toBe(-50);
+  expect(parseAmount('10.0750')).toBe(1008);
+  expect(parseAmount('12345678901234567890')).toBeNull();
+});

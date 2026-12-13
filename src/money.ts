@@ -43,7 +43,7 @@ export function parseAmount(raw: string): number | null {
   s = s.replace(/[OoDQlIi|SsBZz]/g, (c) => DIGIT_LOOKALIKES[c] ?? c);
   if (!/^[\d.,']+$/.test(s)) return null;
   s = s.replace(/'/g, ',');
-  s = s.replace(/^[.,]+|[.,]+$/g, (m, offset: number) => (offset === 0 && m === '.' ? '0.' : ''));
+  s = s.replace(/^[.,]+|[.,]+$/g, (m, offset: number) => (offset === 0 && m.length === 1 ? '0' + m : ''));
 
   const lastDot = s.lastIndexOf('.');
   const lastComma = s.lastIndexOf(',');
@@ -75,13 +75,10 @@ export function parseAmount(raw: string): number | null {
     intPart = s;
   }
   if (!/^\d*$/.test(intPart) || !/^\d*$/.test(fracPart)) return null;
-  if (fracPart.length > 2) {
-    // Round anything finer than minor units.
-    const value = Number(`${intPart || '0'}.${fracPart}`);
-    const minor = Math.round(value * 100);
-    return negative ? -minor : minor;
-  }
-  const minor = Number(intPart || '0') * 100 + Number((fracPart + '00').slice(0, 2));
+  // Round in decimal so binary floating-point cannot lose a half-cent.
+  const minor = Number((intPart || '0') + (fracPart + '00').slice(0, 2))
+    + (fracPart.length > 2 && fracPart[2] >= '5' ? 1 : 0);
+  if (!Number.isSafeInteger(minor)) return null;
   return negative && minor !== 0 ? -minor : minor;
 }
 
